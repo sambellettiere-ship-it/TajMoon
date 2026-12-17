@@ -193,13 +193,13 @@
     // Moon phase name + emoji from SunCalc's phase (0 new .. 0.5 full .. 1).
     function phaseName(date) {
         var p = SunCalc.getMoonIllumination(date).phase;
-        if (p < 0.03 || p >= 0.97) return { name: 'New Moon', emoji: '🌑' };
-        if (p < 0.22) return { name: 'Waxing Crescent', emoji: '🌒' };
-        if (p < 0.28) return { name: 'First Quarter', emoji: '🌓' };
-        if (p < 0.47) return { name: 'Waxing Gibbous', emoji: '🌔' };
-        if (p < 0.53) return { name: 'Full Moon', emoji: '🌕' };
-        if (p < 0.72) return { name: 'Waning Gibbous', emoji: '🌖' };
-        if (p < 0.78) return { name: 'Last Quarter', emoji: '🌗' };
+        if (p < 0.02 || p >= 0.98) return { name: 'New Moon', emoji: '🌑' };
+        if (p < 0.235) return { name: 'Waxing Crescent', emoji: '🌒' };
+        if (p < 0.265) return { name: 'First Quarter', emoji: '🌓' };
+        if (p < 0.485) return { name: 'Waxing Gibbous', emoji: '🌔' };
+        if (p < 0.515) return { name: 'Full Moon', emoji: '🌕' };
+        if (p < 0.735) return { name: 'Waning Gibbous', emoji: '🌖' };
+        if (p < 0.765) return { name: 'Last Quarter', emoji: '🌗' };
         return { name: 'Waning Crescent', emoji: '🌘' };
     }
 
