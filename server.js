@@ -37,6 +37,11 @@ function cached(key, fn) {
 
 app.get('/', (req, res) => res.type('html').send(cached('home', () => render.homePage())));
 app.get('/taj-mahal-night-viewing-dates', (req, res) => res.type('html').send(cached('dates', () => render.datesPage())));
+app.get(/^\/taj-mahal-night-viewing-[a-z]+-\d{4}$/, (req, res, next) => {
+    const p = render.parseMonthPath(req.path);
+    if (!p || !render.monthRange().some(r => r.y === p.y && r.m === p.m)) return next();
+    res.type('html').send(cached(req.path, () => render.monthPage(p.y, p.m)));
+});
 
 app.get('/sitemap.xml', (req, res) => {
     const lastmod = new Date().toISOString().slice(0, 10);
@@ -44,6 +49,7 @@ app.get('/sitemap.xml', (req, res) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site.SITE_URL}/</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>${site.SITE_URL}/taj-mahal-night-viewing-dates</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+${render.monthRange(new Date(), 0, 11).map(r => `  <url><loc>${site.SITE_URL}${render.monthPath(r.y, r.m)}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`).join('\n')}
 </urlset>`);
 });
 
