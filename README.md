@@ -71,6 +71,24 @@ in `lib/content.js`. To check: on the portal choose Agra → Taj Mahal Night Vie
 a date and a batch; **Ticket Availability** is the seats left in that batch.
 Nights older than a week are dropped from the file automatically.
 
+## Automatic reminders and checks (GitHub Actions)
+
+- **Ticket sale-week reminder** (`.github/workflows/sale-week-reminder.yml`, daily):
+  on the morning tickets go on sale for a viewing window, opens a GitHub issue
+  listing the nights, the portal steps and a one-click link to edit
+  `data/ticket-status.json`. The seat check itself is manual because the ASI
+  portal blocks automated requests. Test with Actions → Run workflow and a date,
+  or `npm run remind:sale-week -- --date 2027-01-13`.
+- **Rules and Ramadan watch** (`.github/workflows/watch-rules.yml`, Mondays):
+  compares the night-viewing section of tajmahal.gov.in/night-view.aspx with
+  `data/rules-snapshot.txt` and opens an issue with the diff when it changes;
+  checks the `RAMADAN` table against api.aladhan.com and opens an issue with the
+  lines to add if a year is missing or the table runs out within 18 months.
+  `npm run watch:rules` runs it locally without changing anything.
+
+Make sure you watch the repo on GitHub (Watch → All activity, or at least
+Issues) so the issues reach your email.
+
 ## Things to update over time
 
 - **Ramadan dates** live in `RAMADAN` in `public/js/taj-engine.js` (expected

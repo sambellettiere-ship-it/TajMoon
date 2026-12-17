@@ -10,7 +10,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "email:preview": "node scripts/send-full-moon-reminder.js --dry-run",
-    "tickets": "node scripts/ticket-status.js"
+    "tickets": "node scripts/ticket-status.js",
+    "remind:sale-week": "node scripts/sale-week-reminder.js",
+    "watch:rules": "node scripts/watch-rules.js --dry-run"
   },
   "repository": {
     "type": "git",

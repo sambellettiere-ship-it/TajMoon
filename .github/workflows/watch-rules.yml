@@ -1,0 +1,36 @@
+# Weekly check that the night-viewing rules and Ramadan dates are still right.
+# Compares tajmahal.gov.in/night-view.aspx with data/rules-snapshot.txt and the
+# RAMADAN table in public/js/taj-engine.js with a Hijri calendar, and opens an
+# issue only when something needs your attention. See scripts/watch-rules.js.
+name: Watch rules and Ramadan dates
+
+on:
+  schedule:
+    - cron: '29 5 * * 1'   # Mondays, 10:59 AM India time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the rules page and the Ramadan table
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watch-rules.js
+      - name: Save the rules snapshot if it changed
+        run: |
+          if [ -n "$(git status --porcelain data/rules-snapshot.txt)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add data/rules-snapshot.txt
+            git commit -m "Update night-viewing rules snapshot"
+            git push
+          fi
