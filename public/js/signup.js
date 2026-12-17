@@ -28,7 +28,7 @@
                 if (!r.ok) throw new Error(r.status);
                 form.hidden = true;
                 show('You\'re in! We\'ll email you before the next full moon.', true);
-                if (typeof gtag === 'function') gtag('event', 'newsletter_signup', { placement: placement });
+                if (window.track) track('newsletter_signup', { placement: placement });
             }).catch(function () { show('Something went wrong. Please try again in a minute.', false); })
               .then(function () { btn.disabled = false; });
         });

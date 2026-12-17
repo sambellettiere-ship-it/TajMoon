@@ -37,8 +37,14 @@ npm start            # http://localhost:3000
 ## Before launch
 
 1. **Point the domain** (tajmahalnightviewing.com, plus www) at the host. `SITE_URL` and `SITE_NAME` already default to it; set them only to override.
-2. **New GA4 property** → `GA_MEASUREMENT_ID`. Mark `affiliate_click` and
-   `newsletter_signup` as key events.
+2. **Analytics** run through Google Tag Manager (`GTM-KQN26MSW`, override with
+   `GTM_ID`). In GTM, add a Google tag with the site's GA4 measurement ID, then
+   one GA4 Event tag fired by a Custom Event trigger matching
+   `affiliate_click|portal_click|newsletter_signup|day_open`, with event name
+   `{{Event}}` and Data Layer Variables for `partner`, `item`, `night`,
+   `ticket_status`, `placement` and `viewing`. In GA4, mark `affiliate_click`
+   and `newsletter_signup` as key events. Don't also set `GA_MEASUREMENT_ID`,
+   or page views are counted twice.
 3. **Search Console**: add the site, submit `/sitemap.xml`.
 4. **Email (optional)**: host variables `RESEND_API_KEY`, `RESEND_SEGMENT_ID`;
    GitHub secrets `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_SEGMENT_ID`,

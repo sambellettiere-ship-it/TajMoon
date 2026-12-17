@@ -130,11 +130,11 @@
         details.innerHTML = html;
         if (!reduce && !quiet) { void details.offsetWidth; details.classList.add('is-in'); }
         if (scroll && window.innerWidth < 900) details.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-        if (typeof gtag === 'function' && scroll) gtag('event', 'day_open', { viewing: c });
+        if (window.track && scroll) track('day_open', { viewing: c, night: k });
     }
 
     details.addEventListener('click', function (e) {
-        if (e.target.closest('[data-portal]') && typeof gtag === 'function') gtag('event', 'portal_click', { night: selected, ticket_status: (sale(selected) || {}).status || 'on-sale' });
+        if (e.target.closest('[data-portal]') && window.track) track('portal_click', { night: selected, ticket_status: (sale(selected) || {}).status || 'on-sale' });
     });
     grid.addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b) show(b.getAttribute('data-day'), true); });
     root.querySelector('[data-prev]').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(-1); });
