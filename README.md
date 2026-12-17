@@ -1,4 +1,6 @@
-# Taj Moon Planner (TajMoon)
+# Taj Night Viewing Planner (TajMoon)
+
+Live at https://www.tajmahalnightviewing.com
 
 A planner for the Taj Mahal's full moon night viewing, built on the same stack
 as PR Bio Bay Planner (Node + Express, no build step).
@@ -34,7 +36,7 @@ npm start            # http://localhost:3000
 
 ## Before launch
 
-1. **Buy a domain** and set `SITE_URL` / `SITE_NAME` (defaults are placeholders).
+1. **Point the domain** (tajmahalnightviewing.com, plus www) at the host. `SITE_URL` and `SITE_NAME` already default to it; set them only to override.
 2. **New GA4 property** → `GA_MEASUREMENT_ID`. Mark `affiliate_click` and
    `newsletter_signup` as key events.
 3. **Search Console**: add the site, submit `/sitemap.xml`.
