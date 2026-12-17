@@ -82,7 +82,7 @@
             return '<div class="n-sale soldout"><p class="n-sale-h">Sold out online' + checked + '</p>' + note +
                 '<p>The ASI office at 22 Mall Road, Agra, sells tickets the day before, but there may be none left. ' + checkLink('text-link', 'Check the portal for returns') + '</p></div>' +
                 (TK.planB.length ? '<div class="planb"><p class="planb-h">Other ways to see the Taj this trip</p><ul>' + TK.planB.map(function (p, i) {
-                    return '<li><a class="' + (i === 0 ? 'btn' : 'text-link') + '" href="' + esc(p.href) + '" target="_blank" rel="sponsored noopener" data-aff="viator" data-aff-item="' + esc(p.item) + '">' + esc(p.label) + '</a>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '</li>';
+                    return '<li><a class="' + (i === 0 ? 'btn' : 'text-link') + '" href="' + esc(p.href) + '" target="_blank" rel="sponsored noopener" data-aff="viator" data-aff-item="' + esc(p.item) + '">' + esc(p.label) + '</a>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + (p.gyg ? '<p class="alt-link">Also on <a class="text-link" href="' + esc(p.gyg) + '" target="_blank" rel="sponsored noopener" data-aff="getyourguide" data-aff-item="' + esc(p.item) + '">GetYourGuide</a></p>' : '') + '</li>';
                 }).join('') + '</ul></div>' : '');
         }
         if (today < opens) {
