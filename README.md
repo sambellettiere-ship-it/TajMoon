@@ -43,6 +43,26 @@ npm start            # http://localhost:3000
    `MAIL_POSTAL_ADDRESS`; repository variables `SITE_URL`, `SITE_NAME`.
    Preview with `npm run email:preview`.
 
+## Ticket status (sold out / selling fast)
+
+The ASI portal blocks automated requests, so the site doesn't scrape it. Instead,
+every on-sale night shows a **Check seats on the ASI portal** button with
+how-to steps, and you record what you see by hand:
+
+```bash
+npm run tickets                                     # list what's recorded
+npm run tickets -- 2026-12-22 sold-out              # whole night sold out online
+npm run tickets -- 2026-12-21 selling-fast "The 8:00 PM batch is sold out online."
+npm run tickets -- 2026-12-21 clear                 # back to plain "on sale"
+```
+
+This edits `data/ticket-status.json` (you can also edit it on GitHub). Commit
+and deploy; pages refresh as soon as the file changes. Sold-out nights swap the
+ticket link for plan-B tours (Mehtab Bagh sunset, sunrise tours) from `planB`
+in `lib/content.js`. To check: on the portal choose Agra → Taj Mahal Night View,
+a date and a batch; **Ticket Availability** is the seats left in that batch.
+Nights older than a week are dropped from the file automatically.
+
 ## Things to update over time
 
 - **Ramadan dates** live in `RAMADAN` in `public/js/taj-engine.js` (expected

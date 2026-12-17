@@ -25,6 +25,7 @@
     });
     if (!nights.length) { root.classList.add('no-nights'); return; }
 
+    function soldOut(k) { var t = window.TAJ_TICKETS; return !!(t && t.nights[k] && t.nights[k].status === 'sold-out'); }
     function nice(k, o) { return new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, o)); }
     function mix(a, b, t) {
         var pa = [1, 3, 5].map(function (i) { return parseInt(a.substr(i, 2), 16); });
@@ -74,7 +75,7 @@
     }
 
     chips.innerHTML = nights.map(function (n) {
-        return '<button type="button" data-k="' + n.iso + '" aria-pressed="false">' + nice(n.iso, { weekday: 'short' }) + '<b>' + nice(n.iso, { month: 'short', day: 'numeric' }) + '</b>' + (n.offset === 0 ? '<i>Full moon</i>' : '') + '</button>';
+        return '<button type="button" data-k="' + n.iso + '" aria-pressed="false">' + nice(n.iso, { weekday: 'short' }) + '<b>' + nice(n.iso, { month: 'short', day: 'numeric' }) + '</b>' + (soldOut(n.iso) ? '<i>Sold out</i>' : n.offset === 0 ? '<i>Full moon</i>' : '') + '</button>';
     }).join('');
     chips.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(b.getAttribute('data-k')); });
     range.addEventListener('input', update);

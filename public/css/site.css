@@ -7,6 +7,7 @@
 @property --recess { syntax: "<color>"; inherits: true; initial-value: #121936; }
 @property --glow { syntax: "<number>"; inherits: true; initial-value: 0; }
 :root {
+    --ember: #e9a48f;
     --night: #070d22;
     --lapis: #0e1a3a;
     --indigo: #16244f;
@@ -146,6 +147,9 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
 .day.plain { color: var(--mist); font-weight: 600; }
 .day.open { background: linear-gradient(180deg, rgba(79, 163, 138, .38), rgba(79, 163, 138, .14)); box-shadow: inset 0 0 0 1px rgba(79, 163, 138, .6); }
 .day.open.full { background: radial-gradient(90% 90% at 50% 0%, rgba(242, 213, 155, .45), rgba(79, 163, 138, .2) 70%); box-shadow: inset 0 0 0 1px rgba(242, 213, 155, .7), 0 0 24px -8px rgba(242, 213, 155, .8); }
+.day.open.soldout { background: linear-gradient(180deg, rgba(233, 164, 143, .26), rgba(233, 164, 143, .08)); box-shadow: inset 0 0 0 1px rgba(233, 164, 143, .55); }
+.day.open.soldout small { color: var(--ember); }
+.day.open.fast small { color: var(--gold); }
 .day.full::before { content: ""; position: absolute; left: 7px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .day.closed { color: #6f7896; background: repeating-linear-gradient(135deg, rgba(167, 174, 198, .07) 0 5px, transparent 5px 10px); }
 .day.ramadan { color: var(--mist); box-shadow: inset 0 0 0 1px rgba(167, 174, 198, .35); background: transparent; outline: 1px dashed rgba(167, 174, 198, .4); outline-offset: -5px; }
@@ -160,6 +164,7 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
 .legend i.open.full { background: var(--gold); box-shadow: 0 0 8px rgba(242, 213, 155, .7); }
 .legend i.closed { background: repeating-linear-gradient(135deg, rgba(167, 174, 198, .5) 0 2px, transparent 2px 4px); }
 .legend i.ramadan { outline: 1px dashed var(--mist); outline-offset: -2px; }
+.legend i.open.soldout { background: rgba(233, 164, 143, .55); }
 .legend i.plain { box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 /* night details */
@@ -190,6 +195,31 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
 .n-stats div { background: #101c42; padding: 10px 14px; }
 .n-stats dt { font-size: .78rem; color: var(--mist); }
 .n-stats dd { margin: 2px 0 0; font-weight: 700; }
+/* Ticket status for an open night */
+.n-sale { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: .93rem; color: #c9cfe0; background: rgba(167, 174, 198, .08); border: 1px solid var(--line); }
+.n-sale p + p, .n-sale p + .btn { margin-top: 8px; }
+.n-sale .btn { margin-top: 12px; }
+.n-sale-h { color: #fff; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.n-checked { color: var(--mist); font-weight: 500; font-size: .82rem; }
+.n-sale.onsale { background: rgba(79, 163, 138, .12); border-color: rgba(79, 163, 138, .4); }
+.n-sale.onsale .n-sale-h::before, .n-sale.fast .n-sale-h::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 0 4px rgba(79, 163, 138, .2); align-self: center; animation: pulse 2.4s ease-in-out infinite; }
+.n-sale.fast { background: rgba(242, 213, 155, .1); border-color: rgba(242, 213, 155, .4); }
+.n-sale.fast .n-sale-h::before { background: var(--gold); box-shadow: 0 0 0 4px rgba(242, 213, 155, .2); }
+.n-sale.soldout { background: rgba(233, 164, 143, .1); border-color: rgba(233, 164, 143, .45); }
+.n-sale.soldout .n-sale-h { color: var(--ember); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(79, 163, 138, 0); } }
+.howto { margin-top: 12px; font-size: .86rem; }
+.howto summary { cursor: pointer; color: var(--mist); font-weight: 700; list-style: none; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::after { content: " +"; color: var(--gold); }
+.howto[open] summary::after { content: " –"; }
+.howto ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.howto b { color: #fff; }
+.planb { margin: 16px 0 20px; }
+.planb-h { font-family: var(--display); color: #fff; font-size: 1.2rem; margin-bottom: 10px; }
+.planb ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.planb li p { font-size: .86rem; color: var(--mist); margin-top: 4px; }
+.planb .btn { width: 100%; }
 .n-wx { display: flex; gap: 12px; align-items: flex-start; font-size: .93rem; margin-bottom: 20px; color: #c9cfe0; }
 .n-wx-i { font-size: 1.5rem; line-height: 1; }
 .night .btn { width: 100%; }
@@ -236,6 +266,9 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
 .nt.open { background: rgba(79, 163, 138, .14); border-color: rgba(79, 163, 138, .5); }
 .nt.open.full { background: linear-gradient(180deg, rgba(242, 213, 155, .2), rgba(79, 163, 138, .1)); border-color: rgba(242, 213, 155, .6); }
 .nt.open span { color: #cfe9df; }
+.nt.open.sold-out { background: rgba(233, 164, 143, .1); border-color: rgba(233, 164, 143, .5); }
+.nt.open.sold-out span { color: var(--ember); }
+.nt.open.selling-fast span { color: var(--gold); }
 .nt.friday, .nt.ramadan { opacity: .5; }
 .nt.friday time, .nt.ramadan time { text-decoration: line-through; color: var(--mist); }
 .more-link { margin-top: 28px; }
@@ -287,7 +320,10 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
     .ticks { font-size: .72rem; }
     .day { border-radius: 9px; aspect-ratio: .86; }
     .day small { font-size: .5rem; }
-    .day.full::before { left: 4px; top: 4px; width: 6px; height: 6px; }
+    .day.open.soldout { background: linear-gradient(180deg, rgba(233, 164, 143, .26), rgba(233, 164, 143, .08)); box-shadow: inset 0 0 0 1px rgba(233, 164, 143, .55); }
+.day.open.soldout small { color: var(--ember); }
+.day.open.fast small { color: var(--gold); }
+.day.full::before { left: 4px; top: 4px; width: 6px; height: 6px; }
     .batches { gap: 4px; }
     .batches li { grid-template-rows: 70px auto auto; }
     .b-lv { display: none; }

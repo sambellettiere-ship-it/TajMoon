@@ -11,6 +11,9 @@
     var today = E.isoIn(new Date(), TZ);
     var view = { y: +today.slice(0, 4), m: +today.slice(5, 7) - 1 };
     var weather = {}, cache = {}, selected = null;
+    var TK = window.TAJ_TICKETS || { nights: {}, planB: [], portal: 'https://asi.paygov.org.in/' };
+    function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function sale(k) { return TK.nights[k] || null; }
 
     function iso(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
     function nice(k, o) { return new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, o)); }
@@ -34,8 +37,9 @@
         for (var d = 1; d <= days; d++) {
             var k = iso(view.y, view.m, d), r = rate(k), c = kind(k);
             var sub = '', aria = { open: 'night viewing', closed: 'closed, Friday', ramadan: 'no night viewing, Ramadan', plain: 'day visits only' }[c];
-            if (c === 'open') { sub = '<small>' + (r.best.start <= 20 ? 'Any batch' : 'From ' + short(r.best.start)) + '</small>'; aria += ', best from ' + T.hhmm(r.best.start); }
-            var cls = 'day ' + c + (r.viewing && r.offset === 0 ? ' full' : '') + (k < today ? ' past' : '') + (k === today ? ' today' : '') + (k === selected ? ' selected' : '');
+            var st = c === 'open' && k >= today ? sale(k) : null;
+            if (c === 'open') { sub = '<small>' + (st ? (st.status === 'sold-out' ? 'Sold out' : 'Selling fast') : (r.best.start <= 20 ? 'Any batch' : 'From ' + short(r.best.start))) + '</small>'; aria += st ? ', ' + (st.status === 'sold-out' ? 'sold out online' : 'selling fast') : ', best from ' + T.hhmm(r.best.start); }
+            var cls = 'day ' + c + (st ? (st.status === 'sold-out' ? ' soldout' : ' fast') : '') + (r.viewing && r.offset === 0 ? ' full' : '') + (k < today ? ' past' : '') + (k === today ? ' today' : '') + (k === selected ? ' selected' : '');
             var w = weather[k] && c === 'open' ? '<span class="wx" title="' + weather[k].desc + '">' + weather[k].emoji + '</span>' : '';
             html += '<button type="button" class="' + cls + '" data-day="' + k + '" aria-pressed="' + (k === selected) + '" aria-label="' + nice(k, { weekday: 'long', month: 'long', day: 'numeric' }) + ': ' + aria + '"><span class="d-num">' + d + '</span>' + sub + w + '</button>';
         }
@@ -61,6 +65,34 @@
         if (selected) show(selected, false, true);
     }).catch(function () { });
 
+    // Where tickets stand for an open night: not on sale yet, on sale (with a
+    // link to check seats), selling fast, or sold out with plan-B tours.
+    function checkLink(cls, text) {
+        return '<a class="' + cls + '" href="' + esc(TK.portal) + '" target="_blank" rel="noopener" data-portal>' + text + '</a>';
+    }
+    function howTo() {
+        return '<details class="howto"><summary>How to check seats</summary><ol><li>Choose <b>Agra</b>, then <b>Taj Mahal Night View</b>.</li><li>Pick the date and a visit time (batch).</li><li><b>Ticket Availability</b> is the seats left in that batch. 0 means it\'s sold out online.</li></ol></details>';
+    }
+    function tickets(k) {
+        if (k < today) return '';
+        var st = sale(k), opens = E.addDaysIso(k, -7);
+        var checked = st && st.checked ? ' <span class="n-checked">Checked ' + nice(st.checked, { month: 'short', day: 'numeric' }) + '</span>' : '';
+        var note = st && st.note ? '<p>' + esc(st.note) + '</p>' : '';
+        if (st && st.status === 'sold-out') {
+            return '<div class="n-sale soldout"><p class="n-sale-h">Sold out online' + checked + '</p>' + note +
+                '<p>The ASI office at 22 Mall Road, Agra, sells tickets the day before, but there may be none left. ' + checkLink('text-link', 'Check the portal for returns') + '</p></div>' +
+                (TK.planB.length ? '<div class="planb"><p class="planb-h">Other ways to see the Taj this trip</p><ul>' + TK.planB.map(function (p, i) {
+                    return '<li><a class="' + (i === 0 ? 'btn' : 'text-link') + '" href="' + esc(p.href) + '" target="_blank" rel="sponsored noopener" data-aff="viator" data-aff-item="' + esc(p.item) + '">' + esc(p.label) + '</a>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '</li>';
+                }).join('') + '</ul></div>' : '');
+        }
+        if (today < opens) {
+            return '<div class="n-sale"><p class="n-sale-h">Tickets go on sale ' + nice(opens, { weekday: 'long', month: 'short', day: 'numeric' }) + '</p>' +
+                '<p>Online at the ASI portal, 7 days ahead, or the day before at the ASI office, 22 Mall Road, Agra. Each batch has only 50 places.</p></div>';
+        }
+        return '<div class="n-sale' + (st ? ' fast' : ' onsale') + '"><p class="n-sale-h">' + (st ? 'Selling fast' : 'Tickets on sale now') + checked + '</p>' + note +
+            '<p>Seats are sold per batch on the official ASI portal.</p>' + checkLink('btn btn-gold', 'Check seats on the ASI portal') + howTo() + '</div>';
+    }
+
     function show(k, scroll, quiet) {
         selected = k;
         grid.querySelectorAll('.day').forEach(function (b) { var on = b.getAttribute('data-day') === k; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
@@ -80,7 +112,7 @@
                     return '<li class="' + b.level + (b === r.best ? ' pick' : '') + '"><span class="b-bar"><i style="height:' + Math.max(6, Math.min(100, Math.round(Math.max(0, b.altDeg) / 60 * 100))) + '%"></i></span>' +
                         '<span class="b-time">' + T.hhmm(b.start).replace(/ [AP]M/, '') + '</span><span class="b-lv">' + LEVEL[b.level] + '</span></li>';
                 }).join('') + '</ol>' +
-                '<p class="n-tickets">Tickets go on sale <strong>' + nice(E.addDaysIso(k, -7), { weekday: 'long', month: 'short', day: 'numeric' }) + '</strong> at <a href="https://asi.paygov.org.in/" target="_blank" rel="noopener">asi.paygov.org.in</a>, or the day before at the ASI office, 22 Mall Road, Agra.</p>';
+                tickets(k);
         } else if (c === 'closed') {
             html += '<p class="n-verdict muted-v">Closed</p><p class="n-tip">The Taj Mahal is closed to visitors every Friday, day and night.</p>';
         } else if (c === 'ramadan') {
@@ -92,7 +124,8 @@
             '<div><dt>Moonrise</dt><dd>' + t(mt.rise) + '</dd></div><div><dt>Moon</dt><dd>' + Math.round(SunCalc.getMoonIllumination(E.zoned(p[0], p[1] - 1, p[2], 22, TZ)).fraction * 100) + '% full</dd></div></dl>';
         if (w) html += '<p class="n-wx"><span class="n-wx-i" aria-hidden="true">' + w.emoji + '</span><span><strong>' + w.desc + '</strong> from 8 PM to midnight<br>' + Math.round(w.temp) + '°C, ' + Math.round(w.clouds) + '% cloud, visibility ' + (w.vis >= 10000 ? '10+ km' : (w.vis / 1000).toFixed(1) + ' km') + (w.vis < 1000 ? '. Fog may hide the Taj.' : '') + '</span></p>';
         else if (c === 'open') html += '<p class="n-wx muted">The forecast appears within 16 days of the date.</p>';
-        html += '<a class="btn" href="#tours">Plan the trip to Agra</a>';
+        var so = c === 'open' && k >= today && sale(k) && sale(k).status === 'sold-out';
+        html += so && TK.planB.length ? '' : '<a class="btn" href="#tours">Plan the trip to Agra</a>';
         details.className = 'night ' + c;
         details.innerHTML = html;
         if (!reduce && !quiet) { void details.offsetWidth; details.classList.add('is-in'); }
@@ -100,6 +133,9 @@
         if (typeof gtag === 'function' && scroll) gtag('event', 'day_open', { viewing: c });
     }
 
+    details.addEventListener('click', function (e) {
+        if (e.target.closest('[data-portal]') && typeof gtag === 'function') gtag('event', 'portal_click', { night: selected, ticket_status: (sale(selected) || {}).status || 'on-sale' });
+    });
     grid.addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b) show(b.getAttribute('data-day'), true); });
     root.querySelector('[data-prev]').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(-1); });
     root.querySelector('[data-next]').addEventListener('click', function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } render(1); });

@@ -24,12 +24,14 @@ app.use((req, res, next) => {
     next();
 });
 
+const tickets = require('./lib/tickets');
 const cache = new Map();
 function cached(key, fn) {
     const hit = cache.get(key);
-    if (hit && Date.now() - hit.t < 3600 * 1000) return hit.html;
+    const v = tickets.version();
+    if (hit && hit.v === v && Date.now() - hit.t < 3600 * 1000) return hit.html;
     const html = fn();
-    cache.set(key, { t: Date.now(), html });
+    cache.set(key, { t: Date.now(), v, html });
     return html;
 }
 

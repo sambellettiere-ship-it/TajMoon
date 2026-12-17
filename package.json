@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "email:preview": "node scripts/send-full-moon-reminder.js --dry-run"
+    "email:preview": "node scripts/send-full-moon-reminder.js --dry-run",
+    "tickets": "node scripts/ticket-status.js"
   },
   "repository": {
     "type": "git",
