@@ -37,7 +37,7 @@ npm start            # http://localhost:3000
 ## Before launch
 
 1. **Point the domain** (tajmahalnightviewing.com, plus www) at the host. `SITE_URL` and `SITE_NAME` already default to it; set them only to override.
-2. **Analytics** run through Google Tag Manager (`GTM-KQN26MSW`, override with
+2. **Analytics** run through Google Tag Manager (`GTM-TJMJ4GXM`, override with
    `GTM_ID`). In GTM, add a Google tag with the site's GA4 measurement ID, then
    one GA4 Event tag fired by a Custom Event trigger matching
    `affiliate_click|portal_click|newsletter_signup|day_open`, with event name
