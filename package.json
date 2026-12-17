@@ -1,0 +1,32 @@
+{
+  "name": "taj-moon",
+  "version": "1.0.0",
+  "description": "Taj Mahal full moon night viewing calendar",
+  "main": "server.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "email:preview": "node scripts/send-full-moon-reminder.js --dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sambellettiere-ship-it/tajmoon.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/sambellettiere-ship-it/tajmoon/issues"
+  },
+  "homepage": "https://github.com/sambellettiere-ship-it/tajmoon#readme",
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "suncalc": "^1.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}

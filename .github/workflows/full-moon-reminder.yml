@@ -1,0 +1,41 @@
+# Sends the monthly new-moon reminder email through Resend.
+# Runs every morning; scripts/send-full-moon-reminder.js decides whether today
+# is a send day (about 10 days before each viewing window, just before tickets open) and never sends twice.
+name: Full-moon night viewing reminder
+
+on:
+  schedule:
+    - cron: '41 3 * * *'   # 9:11 AM India time
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: 'Send a test to this address only. Leave empty to run the normal daily check.'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev
+      - name: Send reminder if due
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
+          MAIL_POSTAL_ADDRESS: ${{ secrets.MAIL_POSTAL_ADDRESS }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_NAME: ${{ vars.SITE_NAME }}
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+        run: |
+          if [ -n "$TEST_EMAIL" ]; then
+            node scripts/send-full-moon-reminder.js --test "$TEST_EMAIL"
+          else
+            node scripts/send-full-moon-reminder.js
+          fi
